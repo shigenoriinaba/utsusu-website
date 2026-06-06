@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEWS / STORY | 株式会社ウツス</title>
+  <meta name="description" content="宮崎・青島の面白い人・企業・スポットを取材して発信するウツスのメディアコンテンツ。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Shippori+Mincho:wght@400;500&family=Bebas+Neue&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Shippori+Mincho:wght@400;500&family=Bebas+Neue&display=swap" rel="stylesheet"></noscript>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #111111; --deep: #222222; --mid: #444444;
+      --gray: #888888; --light: #cccccc; --pale: #eeeeee;
+      --bg: #f5f5f5; --white: #ffffff;
+      --accent: #c8a97e;
+      --font-sans: 'Noto Sans JP', sans-serif;
+      --font-serif: 'Shippori Mincho', serif;
+      --font-display: 'Bebas Neue', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--deep); overflow-x: hidden; cursor: none; }
+
+    /* カーソル */
+    .cursor { position: fixed; width: 32px; height: 32px; pointer-events: none; z-index: 9999; will-change: transform; mix-blend-mode: difference; }
+    .cursor svg { width: 100%; height: 100%; fill: white; }
+    .cursor-ring { position: fixed; width: 48px; height: 48px; border: 1px solid white; border-radius: 50%; pointer-events: none; z-index: 9998; will-change: transform; transition: width 0.3s, height 0.3s, opacity 0.3s; mix-blend-mode: difference; }
+
+    /* ナビ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 40px;
+      background: rgba(255,255,255,0.97);
+      border-bottom: 1px solid var(--pale);
+    }
+    .nav-logo { font-family: var(--font-serif); font-size: 18px; letter-spacing: 0.2em; color: var(--deep); text-decoration: none; }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { font-size: 11px; letter-spacing: 0.18em; color: var(--deep); text-decoration: none; opacity: 0.5; transition: opacity 0.2s; }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; }
+
+    /* サイトヘッダー */
+    .site-header {
+      padding: 100px 40px 40px;
+      background: var(--black);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .site-header-title {
+      font-family: var(--font-display);
+      font-size: clamp(64px, 12vw, 140px);
+      color: var(--white);
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+    .site-header-title span { color: var(--accent); }
+    .site-header-meta { text-align: right; }
+    .site-header-meta p { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; line-height: 1.8; }
+
+    /* ティッカー（流れるテキスト） */
+    .ticker {
+      background: var(--accent);
+      padding: 10px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-flex;
+      gap: 0;
+      animation: tickerScroll 20s linear infinite;
+    }
+    .ticker-item {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      color: var(--deep);
+      padding: 0 32px;
+    }
+    .ticker-sep { color: var(--deep); opacity: 0.4; }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* フィルター */
+    .filter-bar {
+      background: var(--white);
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--pale);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .filter-label { font-size: 10px; letter-spacing: 0.2em; color: var(--gray); margin-right: 8px; }
+    .filter-btn {
+      font-size: 11px; letter-spacing: 0.1em;
+      padding: 5px 14px; border-radius: 99px;
+      border: 1px solid var(--light);
+      background: transparent; color: var(--gray);
+      cursor: pointer; transition: all 0.2s; font-family: var(--font-sans);
+    }
+    .filter-btn:hover { border-color: var(--deep); color: var(--deep); }
+    .filter-btn.active { background: var(--deep); border-color: var(--deep); color: var(--white); }
+
+    /* メインコンテンツ */
+    .main { padding: 0 40px 80px; }
+
+    /* ① 大きなフィーチャー記事 */
+    .feature-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-bottom: 1px solid var(--light);
+      margin-bottom: 0;
+    }
+    .feature-img {
+      aspect-ratio: 4/3;
+      background-size: cover;
+      background-position: center;
+    }
+    .feature-body {
+      padding: 48px 40px;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-left: 1px solid var(--light);
+    }
+    .feature-tag { font-size: 9px; letter-spacing: 0.25em; color: var(--accent); font-weight: 500; margin-bottom: 16px; }
+    .feature-title { font-family: var(--font-serif); font-size: clamp(22px, 3vw, 36px); letter-spacing: 0.06em; color: var(--deep); line-height: 1.6; margin-bottom: 20px; }
+    .feature-desc { font-size: 13px; font-weight: 300; color: var(--gray); line-height: 1.9; margin-bottom: 24px; }
+    .feature-date { font-size: 10px; letter-spacing: 0.1em; color: var(--light); }
+    .feature-block { text-decoration: none; color: inherit; transition: opacity 0.2s; }
+    .feature-block:hover { opacity: 0.85; }
+
+    /* ② テキストリスト（POPEYEのようなタイトルのみのリスト） */
+    .text-list {
+      background: var(--white);
+      border-bottom: 1px solid var(--light);
+    }
+    .text-list-header {
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--pale);
+    }
+    .text-list-label { font-size: 10px; letter-spacing: 0.25em; color: var(--gray); }
+    .text-list-more { font-size: 10px; letter-spacing: 0.15em; color: var(--accent); text-decoration: none; }
+    .text-list-items { }
+    .text-list-item {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      padding: 16px 40px;
+      border-bottom: 1px solid var(--pale);
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.15s;
+    }
+    .text-list-item:last-child { border-bottom: none; }
+    .text-list-item:hover { background: var(--pale); }
+    .text-list-item-num { font-family: var(--font-display); font-size: 11px; color: var(--light); width: 24px; flex-shrink: 0; }
+    .text-list-item-tag { font-size: 9px; letter-spacing: 0.15em; color: var(--accent); width: 60px; flex-shrink: 0; }
+    .text-list-item-title { font-size: 13px; color: var(--deep); line-height: 1.6; flex: 1; }
+    .text-list-item-date { font-size: 10px; color: var(--light); letter-spacing: 0.05em; white-space: nowrap; }
+
+    /* ③ 3列グリッド */
+    .grid-block {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--light);
+    }
+    .grid-block-header {
+      grid-column: span 3;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--pale);
+      background: var(--white);
+    }
+    .grid-item {
+      text-decoration: none;
+      color: inherit;
+      background: var(--white);
+      border-right: 1px solid var(--light);
+      transition: background 0.15s;
+    }
+    .grid-item:last-child { border-right: none; }
+    .grid-item:hover { background: var(--pale); }
+    .grid-item-img {
+      aspect-ratio: 1/1;
+      background-size: cover;
+      background-position: center;
+    }
+    .grid-item-body { padding: 16px 20px 20px; }
+    .grid-item-tag { font-size: 9px; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 8px; }
+    .grid-item-title { font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.05em; color: var(--deep); line-height: 1.6; margin-bottom: 6px; }
+    .grid-item-date { font-size: 10px; color: var(--light); }
+
+    /* ④ 横長2列 */
+    .duo-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-bottom: 1px solid var(--light);
+    }
+    .duo-item {
+      text-decoration: none;
+      color: inherit;
+      background: var(--white);
+      border-right: 1px solid var(--light);
+      display: flex;
+      flex-direction: column;
+      transition: background 0.15s;
+    }
+    .duo-item:last-child { border-right: none; }
+    .duo-item:hover { background: var(--pale); }
+    .duo-item-img {
+      aspect-ratio: 16/9;
+      background-size: cover;
+      background-position: center;
+    }
+    .duo-item-body { padding: 20px 24px 28px; flex: 1; }
+    .duo-item-tag { font-size: 9px; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 8px; }
+    .duo-item-title { font-family: var(--font-serif); font-size: 16px; letter-spacing: 0.05em; color: var(--deep); line-height: 1.6; margin-bottom: 8px; }
+    .duo-item-desc { font-size: 12px; font-weight: 300; color: var(--gray); line-height: 1.8; }
+
+    /* ⑤ 大きな1枚＋テキスト（逆レイアウト） */
+    .fullwidth-block {
+      background: var(--deep);
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      border-bottom: 1px solid #333;
+      text-decoration: none;
+      color: inherit;
+      transition: opacity 0.2s;
+    }
+    .fullwidth-block:hover { opacity: 0.9; }
+    .fullwidth-img {
+      aspect-ratio: 16/9;
+      background-size: cover;
+      background-position: center;
+    }
+    .fullwidth-body { padding: 48px 40px; display: flex; flex-direction: column; justify-content: center; }
+    .fullwidth-tag { font-size: 9px; letter-spacing: 0.25em; color: var(--accent); margin-bottom: 16px; }
+    .fullwidth-title { font-family: var(--font-serif); font-size: clamp(18px, 2.5vw, 28px); letter-spacing: 0.06em; color: var(--white); line-height: 1.7; margin-bottom: 16px; }
+    .fullwidth-date { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; }
+
+    /* ⑥ 4列小グリッド */
+    .quad-block {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--light);
+    }
+    .quad-item {
+      text-decoration: none;
+      color: inherit;
+      background: var(--white);
+      border-right: 1px solid var(--light);
+      padding: 20px;
+      transition: background 0.15s;
+    }
+    .quad-item:last-child { border-right: none; }
+    .quad-item:hover { background: var(--pale); }
+    .quad-item-img { aspect-ratio: 1/1; background-size: cover; background-position: center; margin-bottom: 12px; }
+    .quad-item-tag { font-size: 9px; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 6px; }
+    .quad-item-title { font-size: 12px; font-family: var(--font-serif); color: var(--deep); line-height: 1.6; margin-bottom: 6px; }
+    .quad-item-date { font-size: 10px; color: var(--light); }
+
+    /* セクションラベル共通 */
+    .section-label-text { font-size: 10px; letter-spacing: 0.25em; color: var(--gray); }
+    .section-more { font-size: 10px; letter-spacing: 0.15em; color: var(--accent); text-decoration: none; }
+    .section-more:hover { text-decoration: underline; }
+
+    /* フッター */
+    footer { background: var(--black); padding: 40px; display: flex; align-items: center; justify-content: space-between; }
+    .footer-logo { font-family: var(--font-serif); font-size: 16px; letter-spacing: 0.2em; color: rgba(255,255,255,0.25); }
+    .footer-info p { font-size: 11px; color: rgba(255,255,255,0.2); letter-spacing: 0.08em; line-height: 1.8; text-align: right; }
+
+    @media (max-width: 768px) {
+      nav { padding: 20px 20px; }
+      .site-header { padding: 100px 20px 32px; flex-direction: column; gap: 16px; }
+      .site-header-meta { text-align: left; }
+      .filter-bar { padding: 12px 20px; overflow-x: auto; }
+      .main { padding: 0 0 60px; }
+      .feature-block { grid-template-columns: 1fr; }
+      .feature-body { border-left: none; border-top: 1px solid var(--light); padding: 24px 20px; }
+      .text-list-item { padding: 14px 20px; }
+      .text-list-header { padding: 16px 20px; }
+      .grid-block { grid-template-columns: 1fr; }
+      .grid-block-header { grid-column: span 1; }
+      .duo-block { grid-template-columns: 1fr; }
+      .fullwidth-block { grid-template-columns: 1fr; }
+      .quad-block { grid-template-columns: repeat(2, 1fr); }
+      footer { flex-direction: column; gap: 16px; padding: 32px 20px; }
+      .footer-info p { text-align: left; }
+      body { cursor: auto; }
+      .cursor, .cursor-ring { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+      <circle cx="12" cy="13" r="4" fill="white"/>
+      <circle cx="12" cy="13" r="4" fill="black"/>
+      <circle cx="10.8" cy="11.8" r="0.6" fill="white" opacity="0.8"/>
+    </svg>
+  </div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">UTSUSU</a>
+    <ul class="nav-links">
+      <li><a href="works.html">WORKS</a></li>
+      <li><a href="service.html">SERVICE</a></li>
+      <li><a href="about.html">ABOUT</a></li>
+      <li><a href="stories.html" class="active">STORY</a></li>
+      <li><a href="contact.html">CONTACT</a></li>
+    </ul>
+  </nav>
+
+  <!-- サイトヘッダー -->
+  <header class="site-header">
+    <h1 class="site-header-title">UTSUSU<br><span>JOURNAL</span></h1>
+    <div class="site-header-meta">
+      <p>宮崎・青島から発信する</p>
+      <p>ローカルメディア</p>
+      <p style="margin-top:8px; color:rgba(255,255,255,0.2)">PEOPLE / BUSINESS / SPOT / NEWS</p>
+    </div>
+  </header>
+
+  <!-- ティッカー -->
+  <div class="ticker">
+    <div class="ticker-track">
+      <span class="ticker-item">PEOPLE <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">宮崎のリアルを届ける <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">BUSINESS <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">青島から全国へ <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">SPOT <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">知られざる宮崎 <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">NEWS <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">UTSUSU JOURNAL <span class="ticker-sep">—</span></span>
+      <!-- 複製 -->
+      <span class="ticker-item">PEOPLE <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">宮崎のリアルを届ける <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">BUSINESS <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">青島から全国へ <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">SPOT <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">知られざる宮崎 <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">NEWS <span class="ticker-sep">—</span></span>
+      <span class="ticker-item">UTSUSU JOURNAL <span class="ticker-sep">—</span></span>
+    </div>
+  </div>
+
+  <!-- フィルター -->
+  <div class="filter-bar">
+    <span class="filter-label">CATEGORY</span>
+    <button class="filter-btn active" data-cat="all">すべて</button>
+    <button class="filter-btn" data-cat="people">PEOPLE</button>
+    <button class="filter-btn" data-cat="business">BUSINESS</button>
+    <button class="filter-btn" data-cat="spot">SPOT</button>
+    <button class="filter-btn" data-cat="news">NEWS</button>
+  </div>
+
+  <main class="main">
+
+    <!-- ① 大きなフィーチャー -->
+    <a href="#" class="feature-block" data-cat="people">
+      <div class="feature-img" style="background-image:url('images/works-20.jpg')"></div>
+      <div class="feature-body">
+        <p class="feature-tag">PEOPLE</p>
+        <p class="feature-title">青島で生きる、<br>移住デザイナーの話。</p>
+        <p class="feature-desc">東京から宮崎へ。青島の海に魅せられて移住を決めたデザイナーが語る、地方で働くリアル。「都会にいた頃より、ずっと豊かだと思う」——そんな言葉が印象的だった。</p>
+        <p class="feature-date">2024.01.15</p>
+      </div>
+    </a>
+
+    <!-- ② テキストリスト（最新記事） -->
+    <div class="text-list" data-cat="all">
+      <div class="text-list-header">
+        <span class="section-label-text">LATEST</span>
+        <a href="#" class="section-more">すべて見る →</a>
+      </div>
+      <a href="#" class="text-list-item" data-cat="business">
+        <span class="text-list-item-num">01</span>
+        <span class="text-list-item-tag">BUSINESS</span>
+        <span class="text-list-item-title">宮崎発、全国区になったスタートアップ。地方にいながら全国に仕事を広げる方法とは。</span>
+        <span class="text-list-item-date">2023.12.20</span>
+      </a>
+      <a href="#" class="text-list-item" data-cat="spot">
+        <span class="text-list-item-num">02</span>
+        <span class="text-list-item-tag">SPOT</span>
+        <span class="text-list-item-title">朝の青島、誰も知らない時間帯。観光客がいない早朝6時の青島神社。</span>
+        <span class="text-list-item-date">2024.01.08</span>
+      </a>
+      <a href="#" class="text-list-item" data-cat="people">
+        <span class="text-list-item-num">03</span>
+        <span class="text-list-item-tag">PEOPLE</span>
+        <span class="text-list-item-title">漁師から農家へ。宮崎で生き方を変えた男。40歳で転職し、宮崎の大地で農業を始めた。</span>
+        <span class="text-list-item-date">2023.12.10</span>
+      </a>
+      <a href="#" class="text-list-item" data-cat="news">
+        <span class="text-list-item-num">04</span>
+        <span class="text-list-item-tag">NEWS</span>
+        <span class="text-list-item-title">ウツス、青島スタジオをオープン。宮崎市青島1丁目に自社スタジオ開設。</span>
+        <span class="text-list-item-date">2023.11.15</span>
+      </a>
+      <a href="#" class="text-list-item" data-cat="spot">
+        <span class="text-list-item-num">05</span>
+        <span class="text-list-item-tag">SPOT</span>
+        <span class="text-list-item-title">高千穂の夜神楽、はじめての人へ。毎年冬に行われる高千穂の夜神楽の楽しみ方。</span>
+        <span class="text-list-item-date">2023.11.28</span>
+      </a>
+    </div>
+
+    <!-- ③ 3列グリッド（PEOPLE特集） -->
+    <div class="grid-block">
+      <div class="grid-block-header">
+        <span class="section-label-text">PEOPLE</span>
+        <a href="#" class="section-more">もっと見る →</a>
+      </div>
+      <a href="#" class="grid-item" data-cat="people">
+        <div class="grid-item-img" style="background-image:url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=400&q=70')"></div>
+        <div class="grid-item-body">
+          <p class="grid-item-tag">PEOPLE</p>
+          <p class="grid-item-title">漁師から農家へ。宮崎で生き方を変えた男。</p>
+          <p class="grid-item-date">2023.12.10</p>
+        </div>
+      </a>
+      <a href="#" class="grid-item" data-cat="people">
+        <div class="grid-item-img" style="background-image:url('images/works-08.jpg')"></div>
+        <div class="grid-item-body">
+          <p class="grid-item-tag">PEOPLE</p>
+          <p class="grid-item-title">元サーファー、今は宮崎でカフェを営む。</p>
+          <p class="grid-item-date">2023.10.05</p>
+        </div>
+      </a>
+      <a href="#" class="grid-item" data-cat="people">
+        <div class="grid-item-img" style="background-image:url('images/works-11.jpg')"></div>
+        <div class="grid-item-body">
+          <p class="grid-item-tag">PEOPLE</p>
+          <p class="grid-item-title">宮崎で写真を撮り続ける、フリーランスの10年。</p>
+          <p class="grid-item-date">2023.09.18</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- ④ 横長2列（SPOT） -->
+    <div class="duo-block">
+      <a href="#" class="duo-item" data-cat="spot">
+        <div class="duo-item-img" style="background-image:url('images/works-07.jpg')"></div>
+        <div class="duo-item-body">
+          <p class="duo-item-tag">SPOT</p>
+          <p class="duo-item-title">朝の青島、誰も知らない時間帯。</p>
+          <p class="duo-item-desc">観光客がいない早朝6時の青島神社。光と影が作り出す、知られざる表情を写真で追った。</p>
+        </div>
+      </a>
+      <a href="#" class="duo-item" data-cat="spot">
+        <div class="duo-item-img" style="background-image:url('images/works-11.jpg')"></div>
+        <div class="duo-item-body">
+          <p class="duo-item-tag">SPOT</p>
+          <p class="duo-item-title">高千穂の夜神楽、はじめての人へ。</p>
+          <p class="duo-item-desc">毎年冬に行われる高千穂の夜神楽。初めて行く人のために、見どころと楽しみ方を写真付きで紹介。</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- ⑤ ダーク大バナー（BUSINESS） -->
+    <a href="#" class="fullwidth-block" data-cat="business">
+      <div class="fullwidth-img" style="background-image:url('images/works-15.jpg')"></div>
+      <div class="fullwidth-body">
+        <p class="fullwidth-tag">BUSINESS</p>
+        <p class="fullwidth-title">宮崎発、全国区になったスタートアップ。地方にいながら全国に仕事を広げる方法。</p>
+        <p class="fullwidth-date">2023.12.20</p>
+      </div>
+    </a>
+
+    <!-- ⑥ 4列小グリッド（最新） -->
+    <div class="quad-block">
+      <a href="#" class="quad-item" data-cat="news">
+        <div class="quad-item-img" style="background-image:url('https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=300&q=70')"></div>
+        <p class="quad-item-tag">NEWS</p>
+        <p class="quad-item-title">青島スタジオ、オープン。</p>
+        <p class="quad-item-date">2023.11.15</p>
+      </a>
+      <a href="#" class="quad-item" data-cat="people">
+        <div class="quad-item-img" style="background-image:url('images/works-20.jpg')"></div>
+        <p class="quad-item-tag">PEOPLE</p>
+        <p class="quad-item-title">宮崎で映像を作る、若い監督。</p>
+        <p class="quad-item-date">2023.10.22</p>
+      </a>
+      <a href="#" class="quad-item" data-cat="spot">
+        <div class="quad-item-img" style="background-image:url('images/works-07.jpg')"></div>
+        <p class="quad-item-tag">SPOT</p>
+        <p class="quad-item-title">青島で食べたい、地元の味。</p>
+        <p class="quad-item-date">2023.10.10</p>
+      </a>
+      <a href="#" class="quad-item" data-cat="business">
+        <div class="quad-item-img" style="background-image:url('images/works-08.jpg')"></div>
+        <p class="quad-item-tag">BUSINESS</p>
+        <p class="quad-item-title">宮崎の企業が動画を使い始めた理由。</p>
+        <p class="quad-item-date">2023.09.30</p>
+      </a>
+    </div>
+
+  </main>
+
+  <footer>
+    <p class="footer-logo">UTSUSU</p>
+    <div class="footer-info">
+      <p>株式会社ウツス</p>
+      <p>〒889-2162 宮崎県宮崎市青島1丁目5-3</p>
+      <p>info@utsusu.jp</p>
+    </div>
+  </footer>
+
+  <script>
+    // カーソル
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    cursor.style.transform = 'translate3d(-200px,-200px,0) translate(-50%,-50%)';
+    ring.style.transform = 'translate3d(-200px,-200px,0) translate(-50%,-50%)';
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.transform = `translate3d(${mx}px,${my}px,0) translate(-50%,-50%)`;
+    }, { passive: true });
+    function animateRing() {
+      rx += (mx-rx)*0.15; ry += (my-ry)*0.15;
+      ring.style.transform = `translate3d(${Math.round(rx)}px,${Math.round(ry)}px,0) translate(-50%,-50%)`;
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => { ring.style.width='60px'; ring.style.height='60px'; ring.style.opacity='0.5'; }, { passive: true });
+      el.addEventListener('mouseleave', () => { ring.style.width='48px'; ring.style.height='48px'; ring.style.opacity='1'; }, { passive: true });
+    });
+
+    // フィルター
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.cat;
+        document.querySelectorAll('[data-cat]').forEach(item => {
+          if (item.classList.contains('filter-btn')) return;
+          const itemCat = item.dataset.cat;
+          item.style.display = (cat === 'all' || itemCat === cat || itemCat === 'all') ? '' : 'none';
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
